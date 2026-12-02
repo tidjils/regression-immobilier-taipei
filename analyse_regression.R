@@ -3,6 +3,11 @@
 #  Données : UCI "Real estate valuation data set" (414 transactions, 2012-2013)
 # =============================================================================
 
+# --- Installation automatique des packages manquants ------------------------
+packages <- c("dplyr", "bestNormalize", "nortest", "ggplot2", "GGally", "gridExtra")
+manquants <- packages[!packages %in% rownames(installed.packages())]
+if (length(manquants) > 0) install.packages(manquants)
+
 # --- Packages -----------------------------------------------------------------
 # MASS n'est pas attaché (on appelle MASS::stepAIC) pour éviter que sa fonction
 # select() masque celle de dplyr.
@@ -196,13 +201,14 @@ ic_df <- data.frame(variable   = rownames(ic),
 
 # Une facette par coefficient : leurs ordres de grandeur sont très différents
 sauver(
-  ggplot(ic_df, aes(x = estimation, y = "")) +
+  ggplot(ic_df, aes(y = 0)) +
     geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
-    geom_errorbar(aes(xmin = bas, xmax = haut), width = 0.3, orientation = "y") +
-    geom_point(color = "steelblue", size = 2) +
+    geom_segment(aes(x = bas, xend = haut, yend = 0), linewidth = 0.8) +
+    geom_point(aes(x = estimation), color = "steelblue", size = 2.5) +
     facet_wrap(~ variable, scales = "free_x", ncol = 3) +
     labs(title = "Coefficients estimés et IC à 95 %", x = "Valeur", y = NULL) +
-    theme_minimal(),
+    theme_minimal() +
+    theme(axis.text.y = element_blank()),
   "3_intervalles_confiance", 10, 7
 )
 
